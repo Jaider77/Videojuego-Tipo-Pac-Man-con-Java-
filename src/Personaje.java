@@ -74,9 +74,33 @@ public class Personaje {
             x = columna * tamañoCelda;
             y = fila * tamañoCelda;
             
-            // Lógica de movimiento extra por velocidad aumentada
+            // Lógica de movimiento extra por velocidad aumentada: intentar avanzar una celda más
             if (velocidadAumentada) {
-                // ... (tu lógica de movimiento doble, si la tienes) ...
+                int segundaFila = nuevaFila;
+                int segundaColumna = nuevaColumna;
+                switch (direccion) {
+                    case "arriba": segundaFila--; break;
+                    case "abajo": segundaFila++; break;
+                    case "izquierda": segundaColumna--; break;
+                    case "derecha": segundaColumna++; break;
+                }
+
+                if (segundaFila >= 0 && segundaFila < laberinto.length &&
+                    segundaColumna >= 0 && segundaColumna < laberinto[0].length) {
+                    int celda2 = laberinto[segundaFila][segundaColumna];
+                    if (celda2 != Laberinto.MURO) {
+                        // mover una celda adicional
+                        fila = segundaFila;
+                        columna = segundaColumna;
+                        x = columna * tamañoCelda;
+                        y = fila * tamañoCelda;
+
+                        if (celda2 == Laberinto.ITEM) {
+                            laberinto[segundaFila][segundaColumna] = Laberinto.CAMINO;
+                            return EventoColision.ITEM_COMIDO;
+                        }
+                    }
+                }
             }
 
             if (celda == Laberinto.ITEM) {

@@ -22,6 +22,7 @@ public class Juego {
     private int puntosRequeridos = 0;
     
     private boolean enemigosAsustados = false;
+    private Timer timerChocolate;
 
     public Juego() {
         AssetManager.cargarRecursos(); 
@@ -123,7 +124,20 @@ public class Juego {
                     enemigosAsustados = true;
                     break;
                 case CHOCOLATE:
-                    // Mejora de velocidad (futuro)
+                    // Activar velocidad aumentada en el personaje por 5 segundos
+                    if (personaje != null) {
+                        personaje.setVelocidadAumentada(true);
+                        // cancelar timer previo si existe
+                        if (timerChocolate != null && timerChocolate.isRunning()) {
+                            timerChocolate.stop();
+                        }
+                        timerChocolate = new Timer(5000, ev -> {
+                            personaje.setVelocidadAumentada(false);
+                            timerChocolate.stop();
+                        });
+                        timerChocolate.setRepeats(false);
+                        timerChocolate.start();
+                    }
                     break;
                 case PALETA:
                     // Lógica original de la paleta (ej. desbloquear algo, si no, no hace nada)
@@ -188,6 +202,25 @@ public class Juego {
                     mapa[i][j] = Laberinto.CAMINO;
                 }
             }
+        }
+        // Opcional: duplicar algunos power-ups (ej. chocolate) aleatoriamente para hacerlos más frecuentes
+        Random rnd = new Random();
+        int extraChocolates = 2; // cambia este número para duplicar más/menos
+        List<int[]> candidatos = new ArrayList<>();
+        for (int i = 0; i < mapa.length; i++) {
+            for (int j = 0; j < mapa[0].length; j++) {
+                if (mapa[i][j] == Laberinto.CAMINO) {
+                    // evitar la posición inicial
+                    if (i == 1 && j == 1) continue;
+                    candidatos.add(new int[]{i, j});
+                }
+            }
+        }
+
+        for (int k = 0; k < extraChocolates && !candidatos.isEmpty(); k++) {
+            int idx = rnd.nextInt(candidatos.size());
+            int[] pos = candidatos.remove(idx);
+            powerUps.add(new PowerUp(pos[0], pos[1], TAMANO_CELDA, PowerUp.TipoPowerUp.CHOCOLATE));
         }
     }
     private void crearEnemigos(int[][] mapa) { 
